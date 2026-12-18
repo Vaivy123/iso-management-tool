@@ -351,7 +351,7 @@ function validateRecords(data){
   }
 }
 
-function mutate(req,user,previous,path,input,at,participants){
+function mutate(req,user,previous,path,input,at,participants,acufore){
   const data = structuredClone(previous.records)
   let match,recordId
   if(path==='/api/import'){
@@ -366,7 +366,7 @@ function mutate(req,user,previous,path,input,at,participants){
   } else if((match=/^\/api\/(actions|gaps)\/([\w-]+)\/(evidence|review|progress|assign)$/.exec(path))){
     followUp(user,match[1]==='actions'?data.correctiveActions:data.gaps,match[2],match[3],input,data,at)
   } else if(path==='/api/catalog'){
-    recordId = projectRecords(user,data,input,at,participants)
+    recordId = projectRecords(user,data,input,at,participants,acufore)
   } else if(path==='/api/templates'){
     recordId = editTemplate(user,data,input,at)
   } else if(path==='/api/checklists' || (match=/^\/api\/checklists\/([\w-]+)\/(draft|submit|review|evidence|assign-checker|check|release)$/.exec(path))){

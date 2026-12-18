@@ -21,6 +21,7 @@ const files = {
 const {check,valid,identity,participants,administration} = require('./permissions')
 const openWorkspace = require('./storage')
 const workspaceRoutes = require('./workspace-routes')
+const acufore = require('./acufore')
 
 async function readBody(req){
   check(req.headers['content-type']?.split(';')[0]==='application/json',415,'Expected JSON.')
@@ -65,7 +66,7 @@ function createServer(filename=':memory:'){
         }
         return send(200,fs.readFileSync(file),type)
       }
-      return await workspaceRoutes({path,req,user,db,input,send,setHeader:res.setHeader.bind(res),participants:()=>participants(db),
+      return await workspaceRoutes({path,req,user,db,input,send,acufore,setHeader:res.setHeader.bind(res),participants:()=>participants(db),
         administration(input){
           const result = administration(db,user,input)
           if(input) directoryVersion++

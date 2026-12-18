@@ -1,7 +1,7 @@
 const {randomUUID,createHash} = require('node:crypto')
 const {isDeepStrictEqual} = require('node:util')
 const {check,valid} = require('./permissions')
-const {entries,scopes,source} = require('./acufore')
+const {scopes} = require('./catalog-policy')
 const access = require('./access')
 const frm17 = require('./frm17')
 
@@ -42,7 +42,7 @@ function project(user,data,input,at,participants){
 
 // Capture source bytes atomically with the existing controlled document and evidence link.
 // The approval belongs to the issued original. Importing it is not a new approval.
-function reference(user,data,input,at,p,entry){
+function reference(user,data,input,at,p,entry,source){
   check(user.manager && entry.kind==='reference')
   const evidence = find(data.evidence,input.evidenceId)
   if(evidence.formResponseId){
@@ -303,7 +303,7 @@ function decide(user,data,r,p,entry,s,input,at,participants){
   complete(data,r,p,entry,s,at)
 }
 
-module.exports = function projectRecords(user,data,input,at,participants){
+module.exports = function projectRecords(user,data,input,at,participants,{entries,source}){
   const {task} = input
   if(task==='project') return project(user,data,input,at,participants)
   const p = find(data.projects,input.projectId)
@@ -319,7 +319,7 @@ module.exports = function projectRecords(user,data,input,at,participants){
   if(task==='start' || task==='reference'){
     const entry = find(entries,input.catalogId)
     check(access.applies(p,entry))
-    return task==='reference'?reference(user,data,input,at,p,entry):start(user,data,input,at,p,entry,participants)
+    return task==='reference'?reference(user,data,input,at,p,entry,source):start(user,data,input,at,p,entry,participants)
   }
   const r = find(data.formResponses,input.responseId)
   check(r.projectId===p.id && r.catalogId && r.catalogId!=='004')

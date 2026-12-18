@@ -1,9 +1,8 @@
 const {check,valid,checkOutcome,visibleRecords,attachments} = require('./permissions')
 const {mutate,revision} = require('./workflow')
 const packBuilder = require('./audit-pack')
-const acufore = require('./acufore')
 
-async function workspaceRoutes({path,req,user,db,input,participants,administration,send,setHeader}){
+async function workspaceRoutes({path,req,user,db,input,participants,administration,send,setHeader,acufore}){
   if(path==='/api/admin'){
     check(user.admin)
     check(['GET','POST'].includes(req.method),405)
@@ -23,6 +22,7 @@ async function workspaceRoutes({path,req,user,db,input,participants,administrati
       return send(200,acufore.catalog(user,view.records))
     }
     if((match=/^\/api\/catalog\/(\d{3})\/source$/.exec(path))){
+      check(acufore.source,404,'Original unavailable.')
       const entry = acufore.catalog(user,view.records).items.find(e=>e.id===match[1])
       check(entry && (user.manager || user.admin || entry.kind==='reference'),404,'Source unavailable.')
       const {name,bytes} = acufore.source(entry)
@@ -61,7 +61,7 @@ async function workspaceRoutes({path,req,user,db,input,participants,administrati
     valid(audit && Array.isArray(input.keys) && (!input.transition || data.transition))
     return send(200,packBuilder(data,user).exportPack(audit,!!input.transition,new Set(input.keys)))
   }
-  const result = mutate(req,user,previous,path,input,new Date().toISOString(),participants)
+  const result = mutate(req,user,previous,path,input,new Date().toISOString(),participants,acufore)
   fresh()
   const saved = await db.save(previous,result.records,input.uploads)
   return send(200,{...snapshot(saved),recordId:result.recordId})
