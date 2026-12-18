@@ -1,4 +1,14 @@
 @font-face{font-family:Inter;src:url(/inter.woff2);font-weight:100 900}
+.sign-in-page{margin:0;min-height:100dvh;display:grid;place-items:center;background:#eef0fc}
+.sign-in-page main{width:min(100%,510px);padding:24px}
+.sign-in-page form{padding:clamp(23px,6vw,38px);box-shadow:0 16px 50px #20215214;border-top:4px solid #4936c6}
+.sign-in-label{display:block;margin-bottom:28px;color:#4936c6;font-size:11px;font-weight:700;letter-spacing:.1em}
+.sign-in-page h1:before{display:none}
+.sign-in-page label{display:grid;gap:7px;margin:16px 0;color:#1f2545;font-weight:600}
+.sign-in-page [hidden]{display:none}
+.sign-in-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.sign-in-status{margin:16px 0 0;min-height:1.5em}
+.workspace-sign-out{margin-top:10px;min-height:32px;padding:4px 10px}
 *{box-sizing:border-box}
 body{margin:0 0 0 242px;background:#f5f6ff;color:#545d7c;font:15px Inter,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:242px;display:flex;flex-direction:column;background:#202152;color:#cbd0f2;padding:30px 24px;font-size:13px}
