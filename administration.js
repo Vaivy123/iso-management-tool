@@ -2,7 +2,7 @@ function showWorkspaceName(settings){
   document.querySelector('aside strong').textContent = settings.workspace
   document.querySelector('#workspace-company').textContent = settings.company
   document.querySelector('#company-heading').textContent = settings.company+'  /  Quality management'
-  document.querySelector('#session-kind').textContent = workspaceUser.browserOnly?'Saved in this browser only':workspaceUser.login?'Signed in':'Local operator'
+  document.querySelector('#session-kind').textContent = workspaceUser.hosted?'Shared workspace · no sign-in':workspaceUser.browserOnly?'Saved in this browser only':workspaceUser.login?'Signed in':'Local operator'
   document.title = 'ISO 9001 · '+settings.workspace
 }
 
