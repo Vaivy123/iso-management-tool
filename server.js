@@ -18,11 +18,9 @@ const files = {
   '/inter.woff2':['node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2','font/woff2']
 }
 
-const {check,valid,identity,participants,administration,checkOutcome,visibleRecords,attachments} = require('./permissions')
-const {mutate,revision} = require('./workflow')
+const {check,valid,identity,participants,administration} = require('./permissions')
 const openWorkspace = require('./storage')
-const packBuilder = require('./audit-pack')
-const acufore = require('./acufore')
+const workspaceRoutes = require('./workspace-routes')
 
 async function readBody(req){
   check(req.headers['content-type']?.split(';')[0]==='application/json',415,'Expected JSON.')
@@ -59,13 +57,6 @@ function createServer(filename=':memory:'){
       const input = req.method==='POST' && path!=='/api/authorize-outcome'?await readBody(req):null
       // An Admin may have changed or disabled this account during the upload.
       if(started!==directoryVersion) user = identity(req,db)
-      if(path==='/api/admin'){
-        check(user.admin)
-        check(['GET','POST'].includes(req.method),405)
-        const result = administration(db,user,input)
-        if(input) directoryVersion++
-        return send(200,result)
-      }
       if(req.method==='GET' && Object.hasOwn(files,path)){
         const [file,type] = files[path]
         if(path==='/audit-pack.js') check(user.manager)
@@ -74,60 +65,12 @@ function createServer(filename=':memory:'){
         }
         return send(200,fs.readFileSync(file),type)
       }
-      if(path==='/api/authorize-outcome'){
-        check(req.method==='POST',405)
-        checkOutcome(req,user)
-        return send(200,{name:user.name})
-      }
-      const snapshot = ({version,records})=>({version,records:visibleRecords(records,user)})
-      let match
-      if(req.method==='GET'){
-        const view = snapshot(db.load())
-        if(path==='/api/catalog'){
-          check(user.manager || user.admin || user.owner)
-          return send(200,acufore.catalog(user,view.records))
-        }
-        if((match=/^\/api\/catalog\/(\d{3})\/source$/.exec(path))){
-          const entry = acufore.catalog(user,view.records).items.find(e=>e.id===match[1])
-          check(entry && (user.manager || user.admin || entry.kind==='reference'),404,'Source unavailable.')
-          const {name,bytes} = acufore.source(entry)
-          res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(name))
-          return send(200,bytes,'application/octet-stream')
-        }
-        if(path==='/session.js'){
-          if(user.login && user.manager) user.participants = participants(db).filter(p=>p.review || p.owner)
-          const js = 'const workspaceUser = '+JSON.stringify(user)+'\nconst initialWorkspace = JSON.parse('+JSON.stringify(JSON.stringify(view))+')\n'
-          return send(200,js,'text/javascript; charset=utf-8')
-        }
-        if(path==='/api/workspace') return send(200,view)
-        if((match=/^\/api\/(evidence|revisions|files)\/([\w-]+)$/.exec(path))){
-          const [,kind,id] = match
-          if(kind==='files'){
-            check(attachments(view.records).has(id),404,'File unavailable.')
-            res.setHeader('Content-Disposition','attachment')
-            return send(200,db.download(id),'application/octet-stream')
-          }
-          const item = kind==='evidence'?view.records.evidence.find(e=>e.id===id):revision(view.records,id).rev
-          check(item,404,'Record unavailable.')
-          return send(200,item)
-        }
-        return send(404,{error:'Not found.'})
-      }
-      check(req.method==='POST',405)
-      const previous = db.load()
-      const fresh = ()=>check(input.version===previous.version,409,'The workspace changed. Refresh before saving.')
-      if((match=/^\/api\/audits\/([\w-]+)\/pack$/.exec(path))){
-        check(user.manager)
-        fresh()
-        const data = previous.records
-        const audit = data.audits.find(a=>a.id===match[1])
-        valid(audit && Array.isArray(input.keys) && (!input.transition || data.transition))
-        return send(200,packBuilder(data,user).exportPack(audit,!!input.transition,new Set(input.keys)))
-      }
-      const result = mutate(req,user,previous,path,input,new Date().toISOString(),()=>participants(db))
-      fresh()
-      const saved = db.save(previous,result.records,input.uploads)
-      return send(200,{...snapshot(saved),recordId:result.recordId})
+      return await workspaceRoutes({path,req,user,db,input,send,setHeader:res.setHeader.bind(res),participants:()=>participants(db),
+        administration(input){
+          const result = administration(db,user,input)
+          if(input) directoryVersion++
+          return result
+        }})
     } catch(error){
       if(error.status===401) res.setHeader('WWW-Authenticate','Basic realm="Quality Workspace", charset="UTF-8"')
       if(error.status) return send(error.status,{error:error.message})

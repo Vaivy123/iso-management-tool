@@ -1,0 +1,15 @@
+[build]
+  command = "node scripts/prepare-site.cjs"
+  publish = "site-dist"
+  functions = "netlify/functions"
+
+[functions.workspace]
+  node_bundler = "esbuild"
+  included_files = ["index.html", "audit-pack.js"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"

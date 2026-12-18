@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign in · Quality Workspace</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/workspace-auth.js"></script>
+</head>
+<body class="sign-in-page">
+  <main>
+    <form id="workspace-sign-in" method="post">
+      <span class="sign-in-label">ISO 9001 · PRIVATE WORKSPACE</span>
+      <h1 id="sign-in-title">Sign in</h1>
+      <p id="sign-in-description">Use the email address you were invited with.</p>
+      <label id="sign-in-email">Email address<input name="email" type="email" autocomplete="username" required></label>
+      <label id="sign-in-password">Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="sign-in-actions">
+        <button type="submit" class="primary" disabled>Sign in</button>
+        <button id="sign-in-mode" type="button" hidden>Forgot password?</button>
+        <button id="clear-sign-in" type="button" hidden>Sign out</button>
+      </div>
+      <p class="sign-in-status" role="status" aria-live="polite">Checking sign-in availability…</p>
+      <noscript>Enable JavaScript to sign in to the workspace.</noscript>
+    </form>
+  </main>
+</body>
+</html>

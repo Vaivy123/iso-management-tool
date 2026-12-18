@@ -177,4 +177,4 @@ function attachments(data){
   return files
 }
 
-module.exports = {administration,check,valid,identity,participants,checkOutcome,empty,visibleRecords,attachments}
+module.exports = {administration,check,valid,identity,participants,checkOutcome,empty,visibleRecords,attachments,roleFlags}

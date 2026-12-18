@@ -14,7 +14,7 @@ async function renderAdministration(message=''){
     main.querySelector('[role=status]').textContent='Unable to load accounts. Refresh and sign in again.'
     return
   }
-  const {accounts,settings,roles} = await response.json()
+  const {accounts,settings,roles,hosted} = await response.json()
   const options = (selected,list=roles)=>list.map(role=>`<option ${role===selected?'selected':''}>${textHTML(role)}</option>`).join('')
   const rows = accounts.map(account=>`<form class="account-row" data-task="update">
     <div><b>${textHTML(account.name)}${account.self?' (you)':''}</b>
@@ -33,17 +33,17 @@ async function renderAdministration(message=''){
   renderWorkPage('Administration','Account names match existing assignments. Changing a role keeps ownership and history intact.',`
     <div role="status">${textHTML(message)}</div>
     <section><h2>User accounts</h2>
-      ${rows||'Create your Admin sign-in first. Creating it enables sign-in for this workspace.'}
+      ${rows||(hosted?'No workspace members yet. Invite people through Netlify Identity, then grant access to the same email addresses here.':'Create your Admin sign-in first. Creating it enables sign-in for this workspace.')}
     </section>
     <form class="admin-create" data-task="create">
-      <h2>Add account</h2>
+      <h2>${hosted?'Grant workspace access':'Add account'}</h2>
       <div class="fields">
-        <label>Login<input name="login" required autocomplete="off" pattern="[a-zA-Z0-9._\\-]+"></label>
+        ${hosted?'<label>Invited email<input name="login" type="email" required autocomplete="off" maxlength="254"></label>':'<label>Login<input name="login" required autocomplete="off" pattern="[a-zA-Z0-9._\\-]+"></label>'}
         <label>Full name<input name="name" required></label>
-        <label>Role<select name="role">${accounts.length?options('Project Owner'):options('Admin',['Admin'])}</select></label>
-        <label>Password (12 or more characters)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+        <label>Role<select name="role">${hosted || accounts.length?options('Project Owner'):options('Admin',['Admin'])}</select></label>
+        ${hosted?'':'<label>Password (12 or more characters)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>'}
       </div>
-      <button class="primary">Create account</button><div role="alert"></div>
+      <button class="primary">${hosted?'Grant access':'Create account'}</button><div role="alert"></div>
     </form>
     <form class="admin-settings" data-task="settings"><h2>Workspace settings</h2>
       <div class="fields">
@@ -61,7 +61,7 @@ async function renderAdministration(message=''){
       input.confirmMapping = !!input.confirmMapping
       const saved = await postRecord(form,'/api/admin',input)
       if(!saved) return
-      if(!accounts.length && input.task==='create') return location.reload()
+      if(!hosted && !accounts.length && input.task==='create') return location.reload()
       showWorkspaceName(saved.settings)
       if(form.isConnected) renderAdministration(input.task==='settings'?'Workspace settings saved.':'Account saved.')
     }

@@ -108,6 +108,10 @@ async function postRecord(form,path,input,files=new Map(),accessKey=''){
   const version = stored
   pendingWrites++
   try {
+    if(workspaceUser.hosted && [...files.values()].reduce((total,file)=>total+file.size,0)>3*1024*1024){
+      alert.textContent = 'The combined attachment limit is 3 MB per save.'
+      return
+    }
     const uploads = []
     for(const [id,file] of files){
       const content = await new Promise((resolve,reject)=>{
@@ -121,6 +125,10 @@ async function postRecord(form,path,input,files=new Map(),accessKey=''){
     const headers = {'Content-Type':'application/json'}
     if(accessKey) headers['X-Outcome-Key'] = accessKey
     const response = await fetch(path,{method:'POST',headers,body:JSON.stringify({...input,version,uploads})})
+    if(response.status===413){
+      alert.textContent = 'This save is too large. Use smaller attachments and try again.'
+      return
+    }
     const result = await response.json()
     if(!response.ok){
       alert.textContent = result.error
