@@ -1,0 +1,7 @@
+node_modules/
+.workspace/
+__pycache__/
+acufore-iso-forms/
+catalog.json
+*.docx
+*.xlsx
