@@ -9,8 +9,9 @@
 
 [[redirects]]
   from = "/sign-in"
-  to = "/sign-in.html"
-  status = 200
+  to = "/"
+  status = 301
+  force = true
 
 [[headers]]
   for = "/*"

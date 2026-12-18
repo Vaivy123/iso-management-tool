@@ -6,3 +6,6 @@ acufore-iso-forms/
 catalog.json
 *.docx
 *.xlsx
+
+# Local Netlify folder
+.netlify
