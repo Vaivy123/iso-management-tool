@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { getUser, verifyRequestOrigin } from '@netlify/identity';
+import { verifyRequestOrigin } from '@netlify/identity';
+import { getWorkspaceIdentity, type WorkspaceIdentityContext } from '../lib/workspace-identity.mts';
 import { withWorkspace } from '../../db/workspace.ts';
 import { check, roleFlags, valid } from '../../permissions.js';
 import workspaceRoutes from '../../workspace-routes.js';
@@ -29,7 +30,7 @@ async function readInput(request: Request) {
   return input;
 }
 
-export default async (request: Request) => {
+export default async (request: Request, context: WorkspaceIdentityContext) => {
   const { pathname } = new URL(request.url);
   const page = pathname === '/workspace' || pathname === '/workspace/';
   const headers = new Headers({
@@ -57,8 +58,8 @@ export default async (request: Request) => {
     check(page || !fetchSite || ['same-origin', 'none'].includes(fetchSite));
     if (request.method === 'POST') verifyRequestOrigin(request);
 
-    const identity = await getUser();
-    if (!identity?.email || !identity.confirmedAt) {
+    const identity = await getWorkspaceIdentity(context);
+    if (!identity?.email) {
       return page ? signIn('sign-in') : send(401, { error: 'Sign in to this workspace.' });
     }
     const email = identity.email.trim().toLowerCase();
