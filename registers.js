@@ -22,7 +22,7 @@ async function renderCatalog(id,itemId){
   const loading = main.firstElementChild
   let data
   try {
-    const response = await fetch('/api/catalog')
+    const response = await workspaceRequest('/api/catalog')
     data = await response.json()
     if(!response.ok) throw Error(data.error)
   } catch {

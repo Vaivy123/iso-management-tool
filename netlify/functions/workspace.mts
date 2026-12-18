@@ -46,7 +46,7 @@ export default async (request: Request, context: WorkspaceIdentityContext) => {
     return new Response(body, { status, headers });
   }
   function signIn(reason: string) {
-    headers.set('Location', '/?status=' + reason);
+    headers.set('Location', '/sign-in?status=' + reason);
     return new Response(null, { status: 303, headers });
   }
   try {

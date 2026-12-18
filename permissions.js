@@ -1,10 +1,7 @@
 const access = require('./access')
 const {timingSafeEqual,createHash} = require('node:crypto')
 
-function check(condition,status=403,message='You do not have permission for this operation.'){
-  if(!condition) throw Object.assign(new Error(message),{status})
-}
-const valid = condition=>check(condition,400,'Invalid record or workflow state.')
+const {check,valid,empty,attachments} = require('./record-state')
 const sameSecret = (a,b)=>{
   const hash = value=>createHash('sha256').update(value).digest()
   return typeof a==='string' && typeof b==='string' && !!b && timingSafeEqual(hash(a),hash(b))
@@ -103,9 +100,6 @@ function checkOutcome(req,user){
   check(user.manager && (!user.requiresKey || sameSecret(key,process.env.ISO_OUTCOME_KEY)))
 }
 
-const empty = ()=>({requirements:[],evidence:[],links:[],gaps:[],audits:[],correctiveActions:[],
-  certificateHistory:[],outcomes:[],templates:[],formResponses:[],managementReviews:[],controlledDocuments:[],projects:[]})
-
 function visibleRecords(data,user){
   if(user.manager || user.admin) return data
   const view = empty()
@@ -166,15 +160,6 @@ function visibleRecords(data,user){
       .filter(d=>d.revisions.length)
   }
   return view
-}
-
-function attachments(data){
-  const files = new Map()
-  const add = file=>{if(file) files.set(file.id,file.name)}
-  for(const doc of data.controlledDocuments) for(const rev of doc.revisions) add(rev.file)
-  for(const outcome of data.outcomes){ add(outcome.document); add(outcome.certificate?.document) }
-  for(const cert of [data.certificate,...data.certificateHistory]) add(cert?.document)
-  return files
 }
 
 module.exports = {administration,check,valid,identity,participants,checkOutcome,empty,visibleRecords,attachments,roleFlags}

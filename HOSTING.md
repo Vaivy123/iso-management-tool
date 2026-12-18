@@ -1,6 +1,8 @@
-# Private Netlify workspace
+# Netlify workspaces
 
-The public landing page is a sign-in screen. The workspace, record APIs, and attachment downloads require a verified Netlify Identity account with workspace access. The local `npm start` workflow is unchanged.
+The home page at `/` opens the dashboard directly. It stores records and attachments in IndexedDB in the current browser profile. Another browser starts empty. Clearing site data removes those records. People sharing a browser profile share its records. Use the private workspace for company work and independent reviews.
+
+Open `/workspace` for the shared company workspace. It redirects visitors without a session to `/sign-in`. A verified Netlify Identity account with workspace access is required for the private workspace, APIs, and downloads. Invitation and recovery links that land at the root are forwarded to the account page. The local `npm start` workflow is unchanged.
 
 ## First sign-in
 
@@ -11,3 +13,5 @@ The public landing page is a sign-in screen. The workspace, record APIs, and att
 The Netlify deployment applies the migrations in `netlify/database/migrations`. It starts with an empty workspace; it does not copy local SQLite data, browser records, or local accounts. Do not add private files or SQLite databases to the repository. Attachments are limited to 3 MB combined per save on the hosted workspace.
 
 The Acufore source catalog requires originals held outside this repository and a local Python reader. Those originals were not supplied to Netlify, so source-backed catalog operations are unavailable in the hosted workspace. This does not prevent sign-in or use of the ordinary dashboard, records or already configured built-in templates.
+
+Run `node scripts/prepare-site.cjs` to build the public assets. Run `node --test test-public-workspace.mjs test-hosted-identity.mjs` to check the browser workspace and private identity handling.

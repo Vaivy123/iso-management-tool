@@ -1,4 +1,5 @@
 const main = document.querySelector('main')
+const workspaceRequest = workspaceUser.browserOnly ? window.browserWorkspaceRequest : (...args)=>fetch(...args)
 const key = 'quality-workspace.v1'
 const previousEdition = 'ISO 9001:2015'
 const targetEdition = 'ISO 9001:2026'
@@ -124,7 +125,7 @@ async function postRecord(form,path,input,files=new Map(),accessKey=''){
     }
     const headers = {'Content-Type':'application/json'}
     if(accessKey) headers['X-Outcome-Key'] = accessKey
-    const response = await fetch(path,{method:'POST',headers,body:JSON.stringify({...input,version,uploads})})
+    const response = await workspaceRequest(path,{method:'POST',headers,body:JSON.stringify({...input,version,uploads})})
     if(response.status===413){
       alert.textContent = 'This save is too large. Use smaller attachments and try again.'
       return
@@ -520,7 +521,7 @@ document.querySelector('nav').hidden = false
 window.addEventListener('focus',checkActivation)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkActivation()})
 async function startWorkspace(){
-  const legacy = manager && !workspaceUser.login && stored===0 && localStorage.getItem(key)
+  const legacy = manager && !workspaceUser.browserOnly && !workspaceUser.login && stored===0 && localStorage.getItem(key)
   if(legacy){
     try {
       const imported = loadAudits({...records,...JSON.parse(legacy)})

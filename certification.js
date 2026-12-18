@@ -78,7 +78,7 @@ document.addEventListener('click',async event=>{
   const button = event.target.closest('[data-document]')
   if(!button) return
   try {
-    const response = await fetch('/api/files/'+button.dataset.document)
+    const response = await workspaceRequest('/api/files/'+button.dataset.document)
     if(!response.ok) throw new Error('File unavailable')
     const file = await response.blob()
     const anchor = document.createElement('a')
@@ -235,7 +235,7 @@ function setupOutcome(form){
     form.querySelector('.actions button').disabled = true
     error.textContent = ''
     try {
-      const response = await fetch('/api/authorize-outcome',{method:'POST',
+      const response = await workspaceRequest('/api/authorize-outcome',{method:'POST',
         headers:data.accessKey?{'X-Outcome-Key':data.accessKey}:{}})
       if(!response.ok){
         error.textContent = 'You are not authorized to record this outcome. Check your access and try again.'

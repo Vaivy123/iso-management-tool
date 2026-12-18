@@ -2,13 +2,13 @@ function showWorkspaceName(settings){
   document.querySelector('aside strong').textContent = settings.workspace
   document.querySelector('#workspace-company').textContent = settings.company
   document.querySelector('#company-heading').textContent = settings.company+'  /  Quality management'
-  document.querySelector('#session-kind').textContent = workspaceUser.login?'Signed in':'Local operator'
+  document.querySelector('#session-kind').textContent = workspaceUser.browserOnly?'Saved in this browser only':workspaceUser.login?'Signed in':'Local operator'
   document.title = 'ISO 9001 · '+settings.workspace
 }
 
 async function renderAdministration(message=''){
   renderWorkPage('Administration','Manage sign-ins, access and workspace settings.','<div role="status">Loading accounts…</div>')
-  const response = await fetch('/api/admin')
+  const response = await workspaceRequest('/api/admin')
   if(main.dataset.page!=='administration') return
   if(!response.ok){
     main.querySelector('[role=status]').textContent='Unable to load accounts. Refresh and sign in again.'

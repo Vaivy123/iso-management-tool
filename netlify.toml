@@ -7,6 +7,11 @@
   node_bundler = "esbuild"
   included_files = ["index.html", "audit-pack.js"]
 
+[[redirects]]
+  from = "/sign-in"
+  to = "/sign-in.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

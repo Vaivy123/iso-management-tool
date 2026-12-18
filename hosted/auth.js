@@ -124,7 +124,7 @@ if (form) {
     try {
       await refreshSession();
       const response = await fetch('/api/session', { cache: 'no-store' });
-      if ([401, 403].includes(response.status)) location.replace('/?status=sign-in');
+      if ([401, 403].includes(response.status)) location.replace('/sign-in?status=sign-in');
     } catch {
       status.textContent = 'Could not check your session. Check your connection.';
     }

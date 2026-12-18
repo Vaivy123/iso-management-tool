@@ -254,7 +254,10 @@ function packBuilder(records,workspaceUser){
   }
   return {packLabels,packRecords,packSummary,packStyle,exportPack}
 }
-if(typeof module!=='undefined') module.exports = packBuilder
+if(typeof module!=='undefined'){
+  module.exports = packBuilder
+  module.exports.auditPack = auditPack
+}
 
 function downloadPack(audit,report){
   const anchor = document.createElement('a')
